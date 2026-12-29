@@ -24,7 +24,9 @@ def quote_incident_id(incident_id):
 
 
 # Constants relating to 'get_error_message_from_exception'
-ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters."
+ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters."
+)
 
 # Constants relating to endpoint
 STATUSPAGE_FOR_INCIDENT_ENDPOINT = "pages/{0}/incidents/{1}"
@@ -33,10 +35,20 @@ STATUSPAGE_INCIDENT_SUBSCRIBERS_ENDPOINT = "pages/{0}/incidents/{1}/subscribers"
 
 # Constants relating to error messages
 STATUSPAGE_ERROR_INVALID_URL = "Error connecting to server. Invalid URL: '{url}'"
-STATUSPAGE_ERROR_CONNECTION_REFUSED = "Error connecting to server. Connection Refused from the server for '{url}' url."
-STATUSPAGE_ERROR_INVALID_SCHEMA = "Error connecting to server. No connection adapters were found for '{url}' url."
+STATUSPAGE_ERROR_CONNECTION_REFUSED = (
+    "Error connecting to server. Connection Refused from the server for '{url}' url."
+)
+STATUSPAGE_ERROR_INVALID_SCHEMA = (
+    "Error connecting to server. No connection adapters were found for '{url}' url."
+)
 STATUSPAGE_ERROR_CONNECTING_TO_SERVER = "Error connecting to server. Details: {error}"
-STATUSPAGE_ERROR_FIELDS_JSON_PARSE = "Unable to parse the fields parameter into a dictionary. {error}"
+STATUSPAGE_ERROR_FIELDS_JSON_PARSE = (
+    "Unable to parse the fields parameter into a dictionary. {error}"
+)
 STATUSPAGE_ERROR_INVALID_INCIDENT_ID = "Please provide a valid incident ID."
-STATUSPAGE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE = "Please provide zero or positive integer value in the {parameter} parameter."
-STATUSPAGE_LIMIT_VALIDATION_MESSAGE = "Please provide a valid non-zero positive integer value in the {parameter} parameter."
+STATUSPAGE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE = (
+    "Please provide zero or positive integer value in the {parameter} parameter."
+)
+STATUSPAGE_LIMIT_VALIDATION_MESSAGE = (
+    "Please provide a valid non-zero positive integer value in the {parameter} parameter."
+)

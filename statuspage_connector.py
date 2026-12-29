@@ -79,7 +79,8 @@ class StatuspageConnector(BaseConnector):
 
         return RetVal(
             action_result.set_status(
-                phantom.APP_ERROR, f"Status Code: {response.status_code}. Empty response and no information in the header."
+                phantom.APP_ERROR,
+                f"Status Code: {response.status_code}. Empty response and no information in the header.",
             ),
             None,
         )
@@ -111,14 +112,21 @@ class StatuspageConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         try:
             if resp_json.get("type") and resp_json.get("message"):
@@ -164,7 +172,9 @@ class StatuspageConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, json=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, data=None, json=None, method="get"
+    ):
         resp_json = None
         config = self.get_config()
         headers = {"Authorization": f"API Key {self._api_key}"}
@@ -175,22 +185,47 @@ class StatuspageConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = f"{self._base_url}{endpoint}"
 
         try:
-            r = request_func(url, data=data, json=json, headers=headers, verify=True, params=params, timeout=config.get("timeout"))
+            r = request_func(
+                url,
+                data=data,
+                json=json,
+                headers=headers,
+                verify=True,
+                params=params,
+                timeout=config.get("timeout"),
+            )
         except requests.exceptions.InvalidURL as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_URL.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_URL.format(url=url)
+                ),
+                resp_json,
+            )
         except requests.exceptions.ConnectionError as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, STATUSPAGE_ERROR_CONNECTION_REFUSED.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, STATUSPAGE_ERROR_CONNECTION_REFUSED.format(url=url)
+                ),
+                resp_json,
+            )
         except requests.exceptions.InvalidSchema as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_SCHEMA.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_SCHEMA.format(url=url)
+                ),
+                resp_json,
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             self.debug_print(self._get_error_message_from_exception(error_message))
@@ -221,13 +256,20 @@ class StatuspageConnector(BaseConnector):
             if parameter <= 0:
                 if allow_zero:
                     if parameter < 0:
-                        action_result.set_status(phantom.APP_ERROR, STATUSPAGE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key))
+                        action_result.set_status(
+                            phantom.APP_ERROR,
+                            STATUSPAGE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key),
+                        )
                         return None
                 else:
-                    action_result.set_status(phantom.APP_ERROR, STATUSPAGE_LIMIT_VALIDATION_MESSAGE.format(parameter=key))
+                    action_result.set_status(
+                        phantom.APP_ERROR, STATUSPAGE_LIMIT_VALIDATION_MESSAGE.format(parameter=key)
+                    )
                     return None
         except Exception as e:
-            self.debug_print(f"Integer validation failed. Error occurred while validating integer value. Error: {e!s}")
+            self.debug_print(
+                f"Integer validation failed. Error occurred while validating integer value. Error: {e!s}"
+            )
             if allow_zero:
                 error_text = STATUSPAGE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key)
             else:
@@ -400,7 +442,13 @@ class StatuspageConnector(BaseConnector):
             components = json.loads(components)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, STATUSPAGE_ERROR_FIELDS_JSON_PARSE.format(error=error_message)), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    STATUSPAGE_ERROR_FIELDS_JSON_PARSE.format(error=error_message),
+                ),
+                None,
+            )
 
         return RetVal(phantom.APP_SUCCESS, components)
 
@@ -428,7 +476,9 @@ class StatuspageConnector(BaseConnector):
 
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully created incident subscriber")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully created incident subscriber"
+        )
 
     def _handle_list_incident_subscribers(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -530,7 +580,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
