@@ -22,7 +22,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from statuspage_consts import *
+import statuspage_consts as consts
 
 
 class RetVal(tuple):
@@ -52,7 +52,7 @@ class StatuspageConnector(BaseConnector):
         :return: error message
         """
         error_code = None
-        error_message = ERROR_MESSAGE_UNAVAILABLE
+        error_message = consts.ERROR_MESSAGE_UNAVAILABLE
 
         self.error_print("Error occurred.", e)
 
@@ -206,7 +206,7 @@ class StatuspageConnector(BaseConnector):
             self.debug_print(self._get_error_message_from_exception(e))
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_URL.format(url=url)
+                    phantom.APP_ERROR, consts.STATUSPAGE_ERROR_INVALID_URL.format(url=url)
                 ),
                 resp_json,
             )
@@ -214,7 +214,7 @@ class StatuspageConnector(BaseConnector):
             self.debug_print(self._get_error_message_from_exception(e))
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, STATUSPAGE_ERROR_CONNECTION_REFUSED.format(url=url)
+                    phantom.APP_ERROR, consts.STATUSPAGE_ERROR_CONNECTION_REFUSED.format(url=url)
                 ),
                 resp_json,
             )
@@ -222,7 +222,7 @@ class StatuspageConnector(BaseConnector):
             self.debug_print(self._get_error_message_from_exception(e))
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_SCHEMA.format(url=url)
+                    phantom.APP_ERROR, consts.STATUSPAGE_ERROR_INVALID_SCHEMA.format(url=url)
                 ),
                 resp_json,
             )
@@ -232,7 +232,7 @@ class StatuspageConnector(BaseConnector):
             return RetVal(
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    STATUSPAGE_ERROR_CONNECTING_TO_SERVER.format(error=error_message),
+                    consts.STATUSPAGE_ERROR_CONNECTING_TO_SERVER.format(error=error_message),
                 ),
                 resp_json,
             )
@@ -258,12 +258,15 @@ class StatuspageConnector(BaseConnector):
                     if parameter < 0:
                         action_result.set_status(
                             phantom.APP_ERROR,
-                            STATUSPAGE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key),
+                            consts.STATUSPAGE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(
+                                parameter=key
+                            ),
                         )
                         return None
                 else:
                     action_result.set_status(
-                        phantom.APP_ERROR, STATUSPAGE_LIMIT_VALIDATION_MESSAGE.format(parameter=key)
+                        phantom.APP_ERROR,
+                        consts.STATUSPAGE_LIMIT_VALIDATION_MESSAGE.format(parameter=key),
                     )
                     return None
         except Exception as e:
@@ -271,9 +274,11 @@ class StatuspageConnector(BaseConnector):
                 f"Integer validation failed. Error occurred while validating integer value. Error: {e!s}"
             )
             if allow_zero:
-                error_text = STATUSPAGE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key)
+                error_text = consts.STATUSPAGE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(
+                    parameter=key
+                )
             else:
-                error_text = STATUSPAGE_LIMIT_VALIDATION_MESSAGE.format(parameter=key)
+                error_text = consts.STATUSPAGE_LIMIT_VALIDATION_MESSAGE.format(parameter=key)
             action_result.set_status(phantom.APP_ERROR, error_text)
             return None
 
@@ -285,7 +290,7 @@ class StatuspageConnector(BaseConnector):
         self.save_progress("Starting connectivity test")
 
         # make rest call
-        endpoint = STATUSPAGE_INCIDENTS_ENDPOINT.format(self._page_id)
+        endpoint = consts.STATUSPAGE_INCIDENTS_ENDPOINT.format(self._page_id)
 
         ret_val, _ = self._make_rest_call(endpoint, action_result)
 
@@ -301,11 +306,13 @@ class StatuspageConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        incident_id = quote_incident_id(param["incident_id"])
+        incident_id = consts.quote_incident_id(param["incident_id"])
         if incident_id is None:
-            return action_result.set_status(phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_INCIDENT_ID)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.STATUSPAGE_ERROR_INVALID_INCIDENT_ID
+            )
 
-        endpoint = STATUSPAGE_FOR_INCIDENT_ENDPOINT.format(self._page_id, incident_id)
+        endpoint = consts.STATUSPAGE_FOR_INCIDENT_ENDPOINT.format(self._page_id, incident_id)
 
         ret_val, response = self._make_rest_call(endpoint, action_result)
 
@@ -340,7 +347,7 @@ class StatuspageConnector(BaseConnector):
             parameters["q"] = query
         parameters["limit"] = limit
 
-        endpoint = STATUSPAGE_INCIDENTS_ENDPOINT.format(self._page_id)
+        endpoint = consts.STATUSPAGE_INCIDENTS_ENDPOINT.format(self._page_id)
 
         ret_val, response = self._make_rest_call(endpoint, action_result, params=parameters)
 
@@ -374,7 +381,7 @@ class StatuspageConnector(BaseConnector):
             "components": components,
         }
 
-        endpoint = STATUSPAGE_INCIDENTS_ENDPOINT.format(self._page_id)
+        endpoint = consts.STATUSPAGE_INCIDENTS_ENDPOINT.format(self._page_id)
         ret_val, response = self._make_rest_call(endpoint, action_result, json=data, method="post")
 
         if phantom.is_fail(ret_val):
@@ -393,9 +400,11 @@ class StatuspageConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        incident_id = quote_incident_id(param["incident_id"])
+        incident_id = consts.quote_incident_id(param["incident_id"])
         if incident_id is None:
-            return action_result.set_status(phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_INCIDENT_ID)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.STATUSPAGE_ERROR_INVALID_INCIDENT_ID
+            )
 
         name = param.get("name")
         status = param.get("status")
@@ -419,7 +428,7 @@ class StatuspageConnector(BaseConnector):
 
         data["incident"] = incident
 
-        endpoint = STATUSPAGE_FOR_INCIDENT_ENDPOINT.format(self._page_id, incident_id)
+        endpoint = consts.STATUSPAGE_FOR_INCIDENT_ENDPOINT.format(self._page_id, incident_id)
         ret_val, response = self._make_rest_call(endpoint, action_result, json=data, method="patch")
 
         if phantom.is_fail(ret_val):
@@ -445,7 +454,7 @@ class StatuspageConnector(BaseConnector):
             return RetVal(
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    STATUSPAGE_ERROR_FIELDS_JSON_PARSE.format(error=error_message),
+                    consts.STATUSPAGE_ERROR_FIELDS_JSON_PARSE.format(error=error_message),
                 ),
                 None,
             )
@@ -456,9 +465,11 @@ class StatuspageConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        incident_id = quote_incident_id(param["incident_id"])
+        incident_id = consts.quote_incident_id(param["incident_id"])
         if incident_id is None:
-            return action_result.set_status(phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_INCIDENT_ID)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.STATUSPAGE_ERROR_INVALID_INCIDENT_ID
+            )
 
         data = dict()
         data["subscriber"] = {
@@ -468,7 +479,9 @@ class StatuspageConnector(BaseConnector):
             # 'skip_confirmation_notification': param.get('skip_confirmation_notification')
         }
 
-        endpoint = STATUSPAGE_INCIDENT_SUBSCRIBERS_ENDPOINT.format(self._page_id, incident_id)
+        endpoint = consts.STATUSPAGE_INCIDENT_SUBSCRIBERS_ENDPOINT.format(
+            self._page_id, incident_id
+        )
         ret_val, response = self._make_rest_call(endpoint, action_result, json=data, method="post")
 
         if phantom.is_fail(ret_val):
@@ -485,9 +498,11 @@ class StatuspageConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         parameter = dict()
-        incident_id = quote_incident_id(param["incident_id"])
+        incident_id = consts.quote_incident_id(param["incident_id"])
         if incident_id is None:
-            return action_result.set_status(phantom.APP_ERROR, STATUSPAGE_ERROR_INVALID_INCIDENT_ID)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.STATUSPAGE_ERROR_INVALID_INCIDENT_ID
+            )
         page = param.get("page")
         per_page = param.get("per_page", 100)
 
@@ -503,7 +518,9 @@ class StatuspageConnector(BaseConnector):
 
         parameter["per_page"] = per_page
 
-        endpoint = STATUSPAGE_INCIDENT_SUBSCRIBERS_ENDPOINT.format(self._page_id, incident_id)
+        endpoint = consts.STATUSPAGE_INCIDENT_SUBSCRIBERS_ENDPOINT.format(
+            self._page_id, incident_id
+        )
 
         ret_val, response = self._make_rest_call(endpoint, action_result, params=parameter)
 
