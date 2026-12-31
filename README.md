@@ -1,7 +1,7 @@
 # Statuspage
 
 Publisher: Splunk <br>
-Connector Version: 1.1.6 <br>
+Connector Version: 1.1.7 <br>
 Product Vendor: Atlassian <br>
 Product Name: Statuspage <br>
 Minimum Product Version: 7.0.0
