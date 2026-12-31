@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 1.1.6 <br>
 Product Vendor: Atlassian <br>
 Product Name: Statuspage <br>
-Minimum Product Version: 5.5.0
+Minimum Product Version: 7.0.0
 
 This app is an Atlassian product that is used to help monitor and communicate status issues for various products
 
