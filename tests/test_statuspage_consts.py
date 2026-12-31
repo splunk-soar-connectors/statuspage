@@ -24,8 +24,8 @@ class QuoteIncidentIdTests(unittest.TestCase):
         value = quote_incident_id("../subscribers?")
 
         assert (value) == ("..%2Fsubscribers%3F")
-        self.assertNotIn("/", value)
-        self.assertNotIn("?", value)
+        assert ("/") not in (value)
+        assert ("?") not in (value)
 
     def test_rejects_dot_segments(self):
         assert (quote_incident_id(".")) is None
