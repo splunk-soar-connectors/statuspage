@@ -1,4 +1,4 @@
-# File: statuspage_consts.py
+# This source file is statuspage_consts.py.
 #
 # Copyright (c) 2022-2026 Splunk Inc.
 #

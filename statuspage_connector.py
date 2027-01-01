@@ -1,4 +1,4 @@
-# File: statuspage_connector.py
+# This source file is statuspage_connector.py.
 #
 # Copyright (c) 2022-2026 Splunk Inc.
 #
@@ -474,8 +474,6 @@ class StatuspageConnector(BaseConnector):
         data = dict()
         data["subscriber"] = {
             "email": param["email"]
-            # 'phone_country': param.get('phone_country'),
-            # 'phone_number': param.get('phone_number'),
             # 'skip_confirmation_notification': param.get('skip_confirmation_notification')
         }
 
